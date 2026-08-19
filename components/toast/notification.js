@@ -9,6 +9,12 @@ class Notification extends Component {
     this.transitionTime = 300
     this.state = { notices: [] }
     this.removeNotice = this.removeNotice.bind(this)
+    this.timers = []
+  }
+
+  componentWillUnmount() {
+    this.timers.forEach(timer => clearTimeout(timer))
+    this.timers = []
   }
 
   getNoticeKey() {
@@ -22,17 +28,17 @@ class Notification extends Component {
     if (notices.every(item => item.key !== notice.key)) {
       if (notices.length > 0 && notices[notices.length - 1].type === 'loading') {
         notices.push(notice)
-        setTimeout(() => {
+        this.timers.push(setTimeout(() => {
           this.setState({ notices })
-        }, this.transitionTime)
+        }, this.transitionTime))
       } else {
         notices.push(notice)
         this.setState({ notices })
       }
       if (notice.duration > 0) {
-        setTimeout(() => {
+        this.timers.push(setTimeout(() => {
           this.removeNotice(notice.key)
-        }, notice.duration)
+        }, notice.duration))
       }
     }
     return () => {
@@ -45,7 +51,7 @@ class Notification extends Component {
     this.setState({
       notices: notices.filter(notice => {
         if (notice.key === key) {
-          if (notice.onClose) setTimeout(notice.onClose, this.transitionTime)
+          if (notice.onClose) this.timers.push(setTimeout(notice.onClose, this.transitionTime))
           return false
         }
         return true
